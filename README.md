@@ -1,6 +1,6 @@
 # Jupiter · Local LLM classification and document reranking
 
-<img src="docs/assets/jupiter-logo.svg" alt="Jupiter icon and wordmark" width="420">
+<img src="docs/assets/jupiter-logo.svg" alt="Jupiter icon and wordmark" width="520">
 
 [![CI](https://github.com/janmm97/jupiter/actions/workflows/ci.yml/badge.svg)](https://github.com/janmm97/jupiter/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
