@@ -1,12 +1,12 @@
-# Contributing to quickverdict
+# Contributing to Jupiter
 
 Thanks for helping! Small, focused pull requests are easiest to review.
 
 ## Set up
 
 ```bash
-git clone https://github.com/janmm97/quickverdict
-cd quickverdict
+git clone https://github.com/janmm97/jupiter
+cd jupiter
 python -m venv .venv && . .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 pytest            # runs on CPU with a tiny random model, no GPU needed

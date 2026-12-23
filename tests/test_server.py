@@ -5,9 +5,9 @@ import pytest
 import zstandard
 from fastapi.testclient import TestClient
 
-from quickverdict.confidence import choice_confidence, score_confidence
-from quickverdict.engine import RequestError
-from quickverdict.server import MAX_BODY, create_app
+from jupiter.confidence import choice_confidence, score_confidence
+from jupiter.engine import RequestError
+from jupiter.server import MAX_BODY, create_app
 
 BODY = {"model": "m", "state": "hi", "questions": {"q": {"type": "noul", "instructions": "Greeting?"}}}
 

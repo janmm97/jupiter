@@ -1,3 +1,3 @@
-from .cli import main
+from jupiter.cli import main
 
 main()

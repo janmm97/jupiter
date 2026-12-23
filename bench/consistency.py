@@ -133,12 +133,12 @@ def main():
 
     import torch
 
-    from quickverdict.engine import Engine
-    from quickverdict.schema import SystemOneRequest
+    from jupiter.engine import Engine
+    from jupiter.schema import SystemOneRequest
 
     device = None
     if args.model == "auto":
-        from quickverdict.hardware import auto_model
+        from jupiter.hardware import auto_model
 
         args.model, device, nf4, why = auto_model()
         args.load_in_4bit = args.load_in_4bit or nf4
