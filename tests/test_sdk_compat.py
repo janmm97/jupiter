@@ -1,4 +1,4 @@
-"""The official TypeSafe Python SDK talks to quickverdict unchanged, only `base_url` differs."""
+"""The official TypeSafe Python SDK talks to jupiter unchanged, only `base_url` differs."""
 
 import socket
 import threading
@@ -12,7 +12,7 @@ uvicorn = pytest.importorskip("uvicorn")
 
 @pytest.fixture(scope="module")
 def base_url(engine):
-    from quickverdict.server import create_app
+    from jupiter.server import create_app
 
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
@@ -30,7 +30,7 @@ def base_url(engine):
 
 
 def test_official_sdk_round_trip(base_url):
-    with ts.TypeSafeClient(api_key="local", model="quickverdict", base_url=base_url) as client:
+    with ts.TypeSafeClient(api_key="local", model="jupiter", base_url=base_url) as client:
         r = client.system_one(
             {"ticket": "My card was charged twice."},
             {

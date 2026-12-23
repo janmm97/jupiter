@@ -5,9 +5,9 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
-from quickverdict.engine import RequestError
-from quickverdict.remote import RemoteEngine, key_logprobs
-from quickverdict.schema import SystemOneRequest
+from jupiter.engine import RequestError
+from jupiter.remote import RemoteEngine, key_logprobs
+from jupiter.schema import SystemOneRequest
 
 
 def lp(**probs):
@@ -64,6 +64,16 @@ def test_system_one_remote_matches_local_shape():
     assert '"pet": "meow"' in b["messages"][1]["content"]
 
 
+def test_repeated_remote_prompt_is_billed_once():
+    questions = SystemOneRequest.model_validate({"model": "m", "state": "s", "questions": {
+        "first": {"type": "noul"}, "second": {"type": "noul"}}}).questions
+    backend = Fake()
+    result = backend.system_one("s", questions)
+    assert len(backend.bodies) == 1
+    assert result["answers"]["first"] == result["answers"]["second"]
+    assert result["usage"] == {"input_tokens": 10, "output_tokens": 1}
+
+
 def test_rejects_non_http_base():
     for bad in ("file:///etc/passwd", "http:///v1"):
         with pytest.raises(ValueError):
@@ -73,7 +83,7 @@ def test_rejects_non_http_base():
 def test_backend_failure_is_502(backend):
     from fastapi.testclient import TestClient
 
-    from quickverdict.server import create_app
+    from jupiter.server import create_app
 
     c = TestClient(create_app(RemoteEngine(backend, "m")))
     r = c.post("/v1/systemone", json={"model": "m", "state": "s", "questions": {"q": {"type": "noul"}}})

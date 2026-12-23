@@ -5,6 +5,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Jupiter
+- Add a CPU lexical reranker for shortlists with distinctive names, terms and identifiers.
+- Add an optional in-memory HTTP response cache with a TTL, size limits and per-request hit indicators.
+- Rename QuickVerdict to Jupiter. Install the distribution `jupiter-system-one` from source.
+  The old command, Python imports and environment variables still work.
+- Add `jupiter rerank` with length-aware batches, raw relevance scores and a two-token Qwen3 head.
+  Run the CLERC benchmark with `--rerank` to evaluate retrieval separately from classification.
+- Reuse duplicate prompts within each request. Score eligible keys directly and normalize shared
+  hidden rows once for sequence scoring. Use native causal attention on unbranched requests.
+- Add an installable Jupiter skill for coding agents and a migration guide in the README.
+
+
 ### Documentation
 - README: badges, clearer opening (LLM classifier server, Yes/No (Noul)), "How quickverdict compares" table (sources checked 2026-11-20) and an FAQ.
 

@@ -3,8 +3,8 @@ import math
 import pytest
 import torch
 
-from quickverdict.engine import RequestError, _orderings
-from quickverdict.schema import SystemOneRequest
+from jupiter.engine import RequestError, _orderings
+from jupiter.schema import SystemOneRequest
 
 QUESTIONS = {
     "topic": {"type": "choice", "instructions": "Topic?",
@@ -108,7 +108,7 @@ def test_box_and_long_rejected(engine):
 def test_default_device_and_dtype():
     import torch
 
-    from quickverdict.engine import default_device, default_dtype
+    from jupiter.engine import default_device, default_dtype
 
     assert default_device() in ("cuda", "xpu", "mps", "cpu")
     assert default_dtype("cpu") == torch.float32
@@ -120,7 +120,7 @@ def test_default_device_and_dtype():
 
 
 def test_pick_model_scales_with_vram():
-    from quickverdict.hardware import SMALLEST, pick_model
+    from jupiter.hardware import SMALLEST, pick_model
 
     assert pick_model(4, True) == (SMALLEST, False)  # RTX 3050 Laptop
     assert pick_model(8, True) == ("Qwen/Qwen2.5-7B-Instruct", True)
@@ -133,7 +133,7 @@ def test_pick_model_scales_with_vram():
 
 
 def test_auto_model_on_cpu():
-    from quickverdict.hardware import SMALLEST, auto_model
+    from jupiter.hardware import SMALLEST, auto_model
 
     assert auto_model("cpu")[:3] == (SMALLEST, "cpu", False)
 
@@ -141,7 +141,7 @@ def test_auto_model_on_cpu():
 def test_default_dtype_skips_emulated_bf16(monkeypatch):
     import torch
 
-    from quickverdict.engine import default_dtype
+    from jupiter.engine import default_dtype
 
     seen = {}
 
@@ -159,7 +159,7 @@ def _gpus(monkeypatch, *gibs):
 
     import torch
 
-    from quickverdict import hardware
+    from jupiter import hardware
 
     props = [types.SimpleNamespace(name=f"GPU{i}", total_memory=int(g * hardware.GIB)) for i, g in enumerate(gibs)]
     monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
@@ -168,7 +168,7 @@ def _gpus(monkeypatch, *gibs):
 
 
 def test_detect_pools_cuda_gpus(monkeypatch):
-    from quickverdict.hardware import detect
+    from jupiter.hardware import detect
 
     _gpus(monkeypatch, 12, 12)
     assert detect() == ("auto", 24.0, "GPU0 + GPU1")
@@ -181,7 +181,7 @@ def test_detect_pools_cuda_gpus(monkeypatch):
 def test_detect_without_gpu(monkeypatch):
     import torch
 
-    from quickverdict.hardware import detect
+    from jupiter.hardware import detect
 
     monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
     monkeypatch.setattr(torch.backends.mps, "is_available", lambda: False)
@@ -193,7 +193,7 @@ def test_detect_without_gpu(monkeypatch):
 def test_can_load_4bit_only_on_nvidia(monkeypatch):
     import torch
 
-    from quickverdict import hardware
+    from jupiter import hardware
 
     monkeypatch.setattr(torch.version, "hip", None)
     monkeypatch.setattr(hardware.importlib.util, "find_spec", lambda name: object())  # macOS has no bitsandbytes

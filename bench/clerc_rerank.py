@@ -1,4 +1,4 @@
-"""Re-rank CLERC legal passages exactly as TypeSafe's rerank cookbook does, with a local quickverdict engine.
+"""Re-rank CLERC legal passages exactly as TypeSafe's rerank cookbook does, with a local Jupiter engine.
 
 Recipe (docs.typesafe.ai/cookbooks/rerank_typesafe): 170 CLERC rows pooled into one corpus (3,565 passages),
 40 queries, BM25 shortlist of 30, one noul question per (query, candidate), sort by noul.
@@ -88,6 +88,8 @@ def main():
     ap.add_argument("--load-in-4bit", action="store_true")
     ap.add_argument("--cache", default="bench/.cache/clerc_slice.json", help="where the data slice is kept")
     ap.add_argument("--out", default=None, help="write per-pair scores + summary JSON here")
+    ap.add_argument("--rerank", action="store_true", help="use the reranking API (optionally --model lexical)")
+    ap.add_argument("--batch-tokens", type=int, default=2048)
     args = ap.parse_args()
 
     path = Path(args.cache)
@@ -106,12 +108,49 @@ def main():
 
     import torch
 
-    from quickverdict.engine import Engine
-    from quickverdict.schema import SystemOneRequest
+    from jupiter.engine import Engine
+    from jupiter.schema import SystemOneRequest
+
+    if args.rerank:
+        from jupiter.rerank import DEFAULT_RERANKER, LexicalReranker, Reranker
+
+        if args.load_in_4bit:
+            ap.error("--rerank uses dense weights")
+        instruction = None
+        precision = None
+        if args.model == "lexical":
+            ranker = LexicalReranker()
+        else:
+            ranker = Reranker(DEFAULT_RERANKER if args.model == "auto" else args.model,
+                              dtype=args.dtype, batch_tokens=args.batch_tokens)
+            instruction = QUESTION["instructions"]
+            precision = str(ranker.weights.dtype)
+        scores, times = {}, []
+        for q in queries:
+            start = time.perf_counter()
+            result = ranker.rerank(queries[q], [corpus[c] for c in cands[q]], instruction)
+            times.append(time.perf_counter() - start)
+            scores[q] = {cands[q][r["index"]]: r["relevance_score"] for r in result["results"]}
+            print(f"{len(scores)} queries, {sum(times):.1f}s", flush=True)
+        ranked = {q: list(s) for q, s in scores.items()}
+        times.sort()
+        summary = {
+            "model": ranker.model_id, "device": ranker.device, "dtype": precision,
+            "hardware": torch.cuda.get_device_name() if ranker.device.startswith("cuda") else ranker.device,
+            "queries": len(queries), "pairs": sum(map(len, cands.values())), "batch_tokens": args.batch_tokens,
+            "seconds": sum(times), "p50_query_ms": 1000 * times[len(times) // 2],
+            "p90_query_ms": 1000 * times[int(len(times) * 0.9)],
+            "bm25": {n: hits(cands, golds, n) for n in (1, 5, 10)},
+            "jupiter": {n: hits(ranked, golds, n) for n in (1, 5, 10)},
+        }
+        print(json.dumps(summary, indent=2))
+        if args.out:
+            Path(args.out).write_text(json.dumps({"summary": summary, "scores": scores}, indent=1), "utf-8")
+        return
 
     device = None
     if args.model == "auto":
-        from quickverdict.hardware import auto_model
+        from jupiter.hardware import auto_model
 
         args.model, device, nf4, why = auto_model()
         args.load_in_4bit = args.load_in_4bit or nf4
@@ -136,7 +175,7 @@ def main():
         "model": args.model + (" (nf4)" if args.load_in_4bit else ""), "hardware": gpu, "calls": len(times),
         "median_ms": round(1000 * times[len(times) // 2], 1), "p90_ms": round(1000 * times[int(len(times) * 0.9)], 1),
         "bm25": {n: hits(cands, golds, n) for n in (1, 5, 10)},
-        "quickverdict": {n: hits(reranked, golds, n) for n in (1, 5, 10)},
+        "jupiter": {n: hits(reranked, golds, n) for n in (1, 5, 10)},
         "jev_published": {1: 0.30, 5: 0.57, 10: 0.65},
     }
     print(json.dumps(summary, indent=1))

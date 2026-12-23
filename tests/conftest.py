@@ -5,6 +5,6 @@ TINY = "trl-internal-testing/tiny-Qwen2ForCausalLM-2.5"  # random weights, real 
 
 @pytest.fixture(scope="session")
 def engine():
-    from quickverdict.engine import Engine
+    from jupiter.engine import Engine
 
     return Engine(TINY, device="cpu", dtype="float32")

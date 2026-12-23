@@ -1,3 +1,3 @@
-"""quickverdict: a local, open-source System One decision server."""
+"""Backward-compatible imports for applications written against QuickVerdict."""
 
-__version__ = "0.1.0"
+from jupiter import __version__ as __version__
